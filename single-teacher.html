@@ -1,0 +1,146 @@
+<section id="view-single-teacher" class="view-section hidden space-y-6">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 pb-4">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-widest text-indigo-600">Longitudinal Educator Profile</span>
+          <h2 class="text-2xl font-extrabold text-slate-900 tracking-tight">Single Teacher Dashboard</h2>
+          <p class="text-sm text-slate-500 mt-0.5">Track progress across all 37 teacher actions, view multi-visit trends, and manage coaching plans.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <label class="text-xs font-bold text-slate-700">Teacher:</label>
+          <select id="st-teacher-select" class="px-3.5 py-2 rounded-lg border border-slate-300 bg-white text-sm font-semibold text-slate-900 focus:outline-none focus:border-indigo-600 min-w-[270px]"></select>
+        </div>
+      </div>
+
+      <!-- Teacher Profile Card -->
+      <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-2xs flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="space-y-1">
+          <div class="flex items-center gap-2.5 flex-wrap">
+            <h3 id="st-name" class="text-xl font-extrabold text-slate-900">—</h3>
+            <span id="st-id" class="px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-xs font-mono font-semibold">—</span>
+            <span id="st-campus" class="px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-semibold">—</span>
+            <span id="st-training-badge" class="px-2.5 py-0.5 rounded-full border text-xs font-semibold">—</span>
+          </div>
+          <p id="st-details" class="text-xs text-slate-600">—</p>
+        </div>
+        <button id="st-btn-new-obs" class="px-4 py-2 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition shadow-2xs self-start lg:self-auto">
+          + Log New Observation
+        </button>
+      </div>
+
+      <!-- KPI Summary Strip -->
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-2xs">
+          <div class="text-[11px] font-semibold text-slate-500">Observations</div>
+          <div id="st-kpi-obs" class="text-xl font-extrabold text-slate-900 mt-1">0</div>
+          <div id="st-kpi-dates" class="text-[10px] text-slate-400 mt-1">—</div>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-2xs">
+          <div class="text-[11px] font-semibold text-slate-500">Baseline Score</div>
+          <div id="st-kpi-base" class="text-xl font-extrabold text-slate-700 mt-1">—</div>
+          <div class="text-[10px] text-slate-400 mt-1">OBS-01</div>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-2xs">
+          <div class="text-[11px] font-semibold text-slate-500">Latest Score</div>
+          <div id="st-kpi-latest" class="text-xl font-extrabold text-emerald-600 mt-1">—</div>
+          <div id="st-kpi-level" class="text-[10px] font-semibold text-slate-600 mt-1">—</div>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-2xs">
+          <div class="text-[11px] font-semibold text-slate-500">Net Growth</div>
+          <div id="st-kpi-growth" class="text-xl font-extrabold text-slate-900 mt-1">—</div>
+          <div class="text-[10px] text-slate-400 mt-1">Latest vs Baseline</div>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-2xs">
+          <div class="text-[11px] font-semibold text-slate-500">Open Coaching</div>
+          <div id="st-kpi-open-cp" class="text-xl font-extrabold text-amber-600 mt-1">0</div>
+          <div class="text-[10px] text-slate-400 mt-1">Active Targets</div>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-2xs">
+          <div class="text-[11px] font-semibold text-slate-500">Overdue Actions</div>
+          <div id="st-kpi-overdue-cp" class="text-xl font-extrabold text-rose-600 mt-1">0</div>
+          <div class="text-[10px] text-slate-400 mt-1">Past Due Date</div>
+        </div>
+      </div>
+
+      <!-- Longitudinal Trajectory Chart + Strongest/Priority Areas -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-8 bg-white rounded-xl border border-slate-200 p-5 shadow-2xs">
+          <h3 class="font-bold text-slate-900 text-sm mb-0.5">Longitudinal Trajectory (OBS-01 → Latest)</h3>
+          <p class="text-xs text-slate-500 mb-4">Overall score progression across recorded classroom visits</p>
+          <div class="h-64">
+            <canvas id="chart-st-trajectory"></canvas>
+          </div>
+        </div>
+        <div class="lg:col-span-4 space-y-4">
+          <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-2xs">
+            <h4 class="font-bold text-emerald-800 text-xs uppercase tracking-wider mb-2.5 flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+              Strongest Actions (Latest Visit)
+            </h4>
+            <ul id="st-strongest-list" class="space-y-1.5 text-xs"></ul>
+          </div>
+          <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-2xs">
+            <h4 class="font-bold text-rose-800 text-xs uppercase tracking-wider mb-2.5 flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-rose-600"></span>
+              Priority Improvement Areas (Score ≤ 1)
+            </h4>
+            <ul id="st-weakest-list" class="space-y-1.5 text-xs"></ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Coaching & Development Plan -->
+      <div class="bg-white rounded-xl border border-slate-200 shadow-2xs overflow-hidden">
+        <div class="p-5 border-b border-slate-200">
+          <h3 class="font-bold text-slate-900 text-base">Coaching & Development Plan</h3>
+          <p class="text-xs text-slate-500 mt-0.5">Assign targeted coaching goals linked to any of the 37 teacher actions and monitor completion status</p>
+        </div>
+
+        <form id="coaching-plan-form" class="p-4 bg-slate-50 border-b border-slate-200 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 text-xs items-end">
+          <div class="lg:col-span-4">
+            <label class="block font-semibold text-slate-700 mb-1">Target Teacher Action (1–37) *</label>
+            <select id="cp-action-num" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 bg-white"></select>
+          </div>
+          <div class="lg:col-span-4">
+            <label class="block font-semibold text-slate-700 mb-1">Agreed Coaching Steps & Support *</label>
+            <input type="text" id="cp-steps" required placeholder="e.g., Script 3 cold-call CFU questions in lesson plan" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 bg-white" />
+          </div>
+          <div class="lg:col-span-2">
+            <label class="block font-semibold text-slate-700 mb-1">Target Due Date *</label>
+            <input type="date" id="cp-due-date" required class="w-full px-2.5 py-2 rounded-lg border border-slate-300 bg-white" />
+          </div>
+          <div class="lg:col-span-2">
+            <button type="submit" class="w-full py-2 px-3 rounded-lg bg-slate-900 text-white font-semibold hover:bg-slate-800 transition">
+              + Add Target
+            </button>
+          </div>
+        </form>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase text-slate-500">
+                <th class="py-2.5 px-4">Action # & Domain</th>
+                <th class="py-2.5 px-4">Agreed Coaching Steps</th>
+                <th class="py-2.5 px-4">Due Date</th>
+                <th class="py-2.5 px-4">Status</th>
+              </tr>
+            </thead>
+            <tbody id="st-coaching-table-body" class="divide-y divide-slate-100 text-xs"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Complete 37-Action Longitudinal Mastery Table -->
+      <div class="bg-white rounded-xl border border-slate-200 shadow-2xs overflow-hidden">
+        <div class="p-5 border-b border-slate-200">
+          <h3 class="font-bold text-slate-900 text-base">37-Action Longitudinal Mastery Table</h3>
+          <p class="text-xs text-slate-500 mt-0.5">Chronological Domain A–H progression across all recorded observations</p>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse" id="st-37-actions-table"></table>
+        </div>
+      </div>
+      <div id="st-profile-panel" class="bg-white rounded-xl border border-slate-200 shadow-2xs overflow-hidden"></div>
+      <div id="st-coord-panel" class="hidden bg-white rounded-xl border border-amber-300 shadow-2xs overflow-hidden"></div>
+      <div id="st-hr-panel" class="bg-white rounded-xl border border-slate-200 shadow-2xs overflow-hidden no-print"></div>
+    </section>

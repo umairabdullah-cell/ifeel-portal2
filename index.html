@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>iFeel Portal · Observation &amp; Coaching</title>
+  <meta name="robots" content="noindex" />
+  <meta name="claude:search" content="iFeel Teacher Classroom Observation and Training System. A coaching portal for school leaders to log 37-action classroom observations, track 108 educators across 15 campuses, view dashboards and charts, manage development plans and workshops. Nurturing minds, Saving lives." />
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <!-- Chart.js via CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- Inter & Playfair Display Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@1,700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            script: ['Playfair Display', 'Georgia', 'serif']
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="stylesheet" href="/assets/app.css" />
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-teal-800 selection:text-white">
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-md w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- Custom Confirmation Modal (No window.confirm / alert) -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-xl border border-slate-200 shadow-2xl max-w-md w-full p-6">
+      <h3 id="confirm-modal-title" class="text-lg font-bold text-slate-900">Confirm Action</h3>
+      <p id="confirm-modal-body" class="text-sm text-slate-600 mt-2">Are you sure you want to proceed?</p>
+      <div class="mt-6 flex justify-end gap-3">
+        <button id="confirm-modal-cancel" class="px-4 py-2 rounded-lg border border-slate-300 text-sm font-medium text-slate-700 hover:bg-slate-50 transition">Cancel</button>
+        <button id="confirm-modal-ok" class="px-4 py-2 rounded-lg bg-teal-700 text-sm font-medium text-white hover:bg-teal-800 transition">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- GOOGLE SITES OPTIMIZED TOP BRAND HEADER & HORIZONTAL NAVIGATION         -->
+  <!-- ======================================================================= -->
+  <header id="gsites-header" class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-2xs">
+    <div class="max-w-[1600px] mx-auto px-3 sm:px-6">
+      <!-- Top Brand & Utility Row -->
+      <div class="py-2.5 flex flex-wrap items-center justify-between gap-3 border-b border-slate-100">
+        <div class="flex items-center gap-3.5">
+          <!-- Official iFeel Feather Logo ("Nurturing minds, Saving lives") -->
+          <div class="bg-white rounded-xl p-1 border border-slate-200/90 shadow-2xs shrink-0 flex items-center justify-center">
+            <img id="brand-logo" src="/assets/logo.png" alt="iFeel - Nurturing minds, Saving lives" class="h-14 sm:h-16 w-auto object-contain block" />
+          </div>
+
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 class="font-extrabold text-base sm:text-lg text-slate-900 tracking-tight leading-tight">
+                iFeel · Observation &amp; Coaching
+              </h1>
+              <span class="px-2 py-0.5 rounded-full bg-teal-50 text-teal-800 border border-teal-200 text-[11px] font-bold">37-Action Rubric</span>
+            </div>
+            <p class="text-xs text-slate-500 mt-0.5">
+              Nurturing minds, Saving lives · <span class="font-semibold text-slate-700">15 Campuses</span> · <strong id="sidebar-teacher-count" class="text-teal-700">108</strong> Registered Educators · <strong id="obs-total-stamp" class="text-teal-700">0 observation records</strong>
+            </p>
+          </div>
+        </div>
+
+        
+      </div>
+
+      <!-- Horizontal Pill Navigation Bar (Full-Width Google Sites Friendly) -->
+      <nav id="nav-links" class="py-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar" aria-label="Primary Sections">
+        <button data-tab="observe" class="nav-btn shrink-0 flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold transition">
+          <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+          <span>Coach Rubric (37)</span>
+        </button>
+<button data-tab="all-teachers" class="nav-btn shrink-0 flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold transition">
+          <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          <span>All Teachers Dashboard</span>
+        </button>
+<button data-tab="single-teacher" class="nav-btn shrink-0 flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold transition">
+          <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+          <span>Single Teacher</span>
+        </button>
+<button data-tab="school-dashboard" class="nav-btn shrink-0 flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold transition">
+          <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+          <span>School (Campus) Dashboard</span>
+        </button>
+<button data-tab="rubric-ref" class="nav-btn shrink-0 flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold transition">
+          <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+          <span>Approved Rubric</span>
+        </button>
+
+      </nav>
+    </div>
+  </header>
+
+  <main class="flex-1 w-full px-3 sm:px-6 py-5 max-w-[1600px] mx-auto">
+<section id="view-observe" class="view-section hidden space-y-6">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-200 pb-4">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-widest text-indigo-600">Step 2 · Classroom Observation Entry</span>
+          <h2 class="text-2xl font-extrabold text-slate-900 tracking-tight">Coach Observation Rubric (37 Actions)</h2>
+          <p class="text-sm text-slate-500 mt-0.5">Chronological Domain A to Domain H scoring. Not Observed (N/O) items are excluded from domain & overall averages.</p>
+        </div>
+        <div class="flex flex-col sm:flex-row sm:items-center gap-2">
+          <label class="text-xs font-bold text-slate-700">Select Teacher:</label>
+          <select id="obs-teacher-select" class="px-3.5 py-2 rounded-lg border border-slate-300 bg-white text-sm font-semibold text-slate-900 focus:outline-none focus:border-indigo-600 min-w-[270px]"></select>
+        </div>
+      </div>
+
+      <!-- Selected Teacher Header & Observation Cycle Switcher -->
+      <div class="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 shadow-2xs space-y-4">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div>
+            <div class="flex items-center gap-2.5 flex-wrap">
+              <h3 id="obs-selected-name" class="text-lg font-extrabold text-slate-900">—</h3>
+              <span id="obs-selected-id" class="px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-xs font-mono font-semibold">—</span>
+              <span id="obs-selected-campus" class="px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-semibold">—</span>
+            </div>
+            <p id="obs-selected-meta" class="text-xs text-slate-500 mt-1">—</p>
+          </div>
+          <button type="button" onclick="startNewObservationForSelectedTeacher()" class="px-4 py-2 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition shadow-2xs flex items-center gap-2 self-start lg:self-auto">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+            <span id="btn-new-obs-label">+ Start New Observation (OBS-01)</span>
+          </button>
+        </div>
+
+        <div class="pt-3 border-t border-slate-100">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Observation Cycles (Review saved visits or add new cycle)</div>
+          <div id="obs-history-tabs" class="flex flex-wrap gap-2"></div>
+        </div>
+      </div>
+
+      <!-- Sticky Live Score Bar -->
+      <div class="sticky top-0 lg:top-2 z-20 bg-slate-900 text-white rounded-xl border border-slate-800 p-4 shadow-lg">
+        <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+          <div class="flex items-center gap-4">
+            <div>
+              <div class="text-[10px] uppercase tracking-widest text-slate-400 font-bold">Live Overall Score</div>
+              <div class="flex items-baseline gap-2">
+                <span id="live-overall-score" class="text-2xl sm:text-3xl font-extrabold text-white">0.00</span>
+                <span class="text-xs text-slate-400">/ 3.00</span>
+              </div>
+            </div>
+            <div class="h-10 w-px bg-slate-700"></div>
+            <div>
+              <span id="live-proficiency-badge" class="inline-block px-2.5 py-1 rounded-md text-xs font-bold bg-slate-800 text-slate-200 border border-slate-700">Unobserved</span>
+              <div class="text-[11px] text-slate-400 mt-1">
+                Rated: <strong id="live-rated-count" class="text-emerald-400">0 / 37</strong> · Excluded N/O: <strong id="live-no-count" class="text-slate-300">37</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- Domain A - H Live Pill Strip -->
+          <div id="live-domain-pills" class="grid grid-cols-4 sm:grid-cols-8 gap-1.5 text-center">
+            <!-- Populated dynamically for Domains A-H -->
+          </div>
+
+          <button type="button" onclick="saveCurrentObservation()" class="px-5 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition shadow-sm flex items-center justify-center gap-2 shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+            <span id="save-obs-btn-text">Save Observation</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Observation Metadata Form -->
+      <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-2xs">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <h4 class="font-bold text-slate-900 text-sm uppercase tracking-wider flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-indigo-600"></span>
+            <span id="obs-form-mode-title">Observation Metadata · OBS-01</span>
+          </h4>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="jumpNextUnrated(0)" class="px-2.5 py-1 rounded border border-amber-300 bg-amber-50 text-[11px] font-semibold text-amber-800 hover:bg-amber-100">Next unrated ↓</button>
+            <button type="button" id="auto-advance-btn" onclick="toggleAutoAdvance()" class="px-2.5 py-1 rounded border border-slate-300 text-[11px] font-semibold text-slate-700 hover:bg-slate-50">Auto-advance: Off</button>
+            <button type="button" onclick="toggleAllDescriptors(true)" class="px-2.5 py-1 rounded border border-slate-300 text-[11px] font-semibold text-slate-700 hover:bg-slate-50">Expand All 37 Descriptors</button>
+            <button type="button" onclick="toggleAllDescriptors(false)" class="px-2.5 py-1 rounded border border-slate-300 text-[11px] font-semibold text-slate-700 hover:bg-slate-50">Collapse Descriptors</button>
+            <span id="obs-editing-badge" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200">New Record</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Observation Date *</label>
+            <input type="date" id="obs-date" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs focus:outline-none focus:border-indigo-600" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Observation Type *</label>
+            <select id="obs-type" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs bg-white focus:outline-none focus:border-indigo-600">
+              <option value="Baseline">Baseline</option>
+              <option value="Regular">Regular</option>
+              <option value="Follow-up">Follow-up</option>
+              <option value="Mid-term review">Mid-term review</option>
+              <option value="End-of-term review">End-of-term review</option>
+              <option value="Support visit">Support visit</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Observer / Coach Name *</label>
+            <select id="obs-coach" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs bg-white focus:outline-none focus:border-indigo-600"></select>
+            <button type="button" onclick="switchTab('onboarding'); setTimeout(function(){ var i = document.getElementById('coach-new-name'); if (i) i.focus(); }, 50);" class="mt-1 text-[11px] font-semibold text-teal-700 hover:underline">+ Add / manage coaches</button>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Duration (minutes)</label>
+            <input type="number" id="obs-duration" value="40" min="5" max="180" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs focus:outline-none focus:border-indigo-600" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Subject</label>
+            <input type="text" id="obs-subject" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs focus:outline-none focus:border-indigo-600" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Grade & Class/Section</label>
+            <input type="text" id="obs-grade-section" placeholder="e.g., Grade 5 - A" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs focus:outline-none focus:border-indigo-600" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Lesson Topic *</label>
+            <input type="text" id="obs-topic" placeholder="e.g., Equivalent Fractions & Number Lines" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs focus:outline-none focus:border-indigo-600" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Chronological Domains A to H (All 37 Teacher Actions) -->
+      <div id="rubric-actions-container" class="space-y-6"></div>
+
+      <!-- Bottom Reflection & Coaching Synthesis -->
+      <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-2xs space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <h4 class="font-bold text-slate-900 text-sm uppercase tracking-wider">Post-Observation Reflection & Coach Synthesis</h4>
+          <div class="text-xs text-slate-500">
+            Highest: <strong id="summary-highest" class="text-emerald-700">—</strong> · Lowest: <strong id="summary-lowest" class="text-rose-700">—</strong>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Areas of Strength</label>
+            <textarea id="obs-strengths" rows="3" placeholder="Key instructional strengths observed..." class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs focus:outline-none focus:border-indigo-600"></textarea>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Areas Requiring Improvement</label>
+            <textarea id="obs-improvements" rows="3" placeholder="Priority actions for growth..." class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs focus:outline-none focus:border-indigo-600"></textarea>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Observer Comments & Next Steps</label>
+            <textarea id="obs-comments" rows="3" placeholder="Agreed coaching follow-ups..." class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs focus:outline-none focus:border-indigo-600"></textarea>
+          </div>
+        </div>
+        <div class="flex justify-end pt-2">
+          <button type="button" onclick="saveCurrentObservation()" class="px-6 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition shadow-sm">
+            Save Complete Observation Record
+          </button>
+        </div>
+      </div>
+    </section>
+
+<section id="view-all-teachers" class="view-section hidden space-y-6">
+      <div class="border-b border-slate-200 pb-4">
+        <span class="text-[11px] font-bold uppercase tracking-widest text-indigo-600">Network-Wide Performance</span>
+        <h2 class="text-2xl font-extrabold text-slate-900 tracking-tight">All Teachers Dashboard</h2>
+        <p class="text-sm text-slate-500 mt-0.5">Aggregated classroom observation metrics, domain averages across Domains A–H, and longitudinal growth.</p>
+      </div>
+
+      <!-- Network KPIs -->
+      <div class="grid grid-cols-2 md:grid-cols-5 gap-4">
+        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-2xs">
+          <div class="text-xs font-semibold text-slate-500">Total Teachers</div>
+          <div id="kpi-total-teachers" class="text-2xl font-extrabold text-slate-900 mt-1">108</div>
+          <div class="text-[11px] text-slate-400 mt-1">15 iFeel Campuses</div>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-2xs">
+          <div class="text-xs font-semibold text-slate-500">Observed Teachers</div>
+          <div id="kpi-observed-teachers" class="text-2xl font-extrabold text-indigo-600 mt-1">0</div>
+          <div id="kpi-coverage-pct" class="text-[11px] text-slate-400 mt-1">0% Network Coverage</div>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-2xs">
+          <div class="text-xs font-semibold text-slate-500">Total Observations</div>
+          <div id="kpi-total-obs" class="text-2xl font-extrabold text-slate-900 mt-1">0</div>
+          <div class="text-[11px] text-slate-400 mt-1">Logged Visits</div>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-2xs">
+          <div class="text-xs font-semibold text-slate-500">Network Avg Score</div>
+          <div id="kpi-network-avg" class="text-2xl font-extrabold text-emerald-600 mt-1">0.00</div>
+          <div id="kpi-network-level" class="text-[11px] font-semibold text-slate-600 mt-1">—</div>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-2xs col-span-2 md:col-span-1">
+          <div class="text-xs font-semibold text-slate-500">Improved vs Baseline</div>
+          <div id="kpi-improved-pct" class="text-2xl font-extrabold text-emerald-600 mt-1">0%</div>
+          <div id="kpi-improved-sub" class="text-[11px] text-slate-400 mt-1">Multi-obs teachers</div>
+        </div>
+      </div>
+
+      <!-- Charts Row -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-5 bg-white rounded-xl border border-slate-200 p-5 shadow-2xs">
+          <h3 class="font-bold text-slate-900 text-sm mb-0.5">Baseline vs. Latest Score (Observed Teachers)</h3>
+          <p class="text-xs text-slate-500 mb-4">Comparing initial baseline visit against most recent observation</p>
+          <div class="h-64">
+            <canvas id="chart-all-growth"></canvas>
+          </div>
+        </div>
+        <div class="lg:col-span-3 bg-white rounded-xl border border-slate-200 p-5 shadow-2xs">
+          <h3 class="font-bold text-slate-900 text-sm mb-0.5">Proficiency Distribution</h3>
+          <p class="text-xs text-slate-500 mb-4">Latest rating across observed staff</p>
+          <div class="h-64">
+            <canvas id="chart-prof-dist"></canvas>
+          </div>
+        </div>
+        <div class="lg:col-span-4 bg-white rounded-xl border border-slate-200 p-5 shadow-2xs">
+          <h3 class="font-bold text-slate-900 text-sm mb-0.5">Average Score Across All 8 Domains (A–H)</h3>
+          <p class="text-xs text-slate-500 mb-4">Mean rubric score (0.00 – 3.00) by lesson stage</p>
+          <div class="h-64">
+            <canvas id="chart-8-domains"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filterable & Sortable All-Teachers Performance Matrix -->
+      <div class="bg-white rounded-xl border border-slate-200 shadow-2xs overflow-hidden">
+        <div class="p-5 border-b border-slate-200 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <h3 class="font-bold text-slate-900 text-base">All-Teachers Performance Matrix</h3>
+            <span id="at-showing-label" class="text-xs text-slate-500">Showing 108 teachers</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+            <input type="text" id="filter-at-search" placeholder="Search teacher or coach..." class="px-3 py-2 rounded-lg border border-slate-300 text-xs focus:outline-none focus:border-indigo-600" />
+            <select id="filter-at-campus" class="px-3 py-2 rounded-lg border border-slate-300 text-xs bg-white focus:outline-none focus:border-indigo-600">
+              <option value="ALL">All 15 Campuses</option>
+            </select>
+            <select id="filter-at-level" class="px-3 py-2 rounded-lg border border-slate-300 text-xs bg-white focus:outline-none focus:border-indigo-600">
+              <option value="ALL">All Proficiency Levels</option>
+              <option value="Excellent (Exemplary)">Excellent (Exemplary)</option>
+              <option value="Good (Advanced Proficiency)">Good (Advanced Proficiency)</option>
+              <option value="Average (Beginner Proficiency)">Average (Beginner Proficiency)</option>
+              <option value="Inadequate">Inadequate</option>
+              <option value="Novice">Novice</option>
+              <option value="Unobserved">Unobserved</option>
+            </select>
+            <select id="filter-at-obs-status" class="px-3 py-2 rounded-lg border border-slate-300 text-xs bg-white focus:outline-none focus:border-indigo-600">
+              <option value="ALL">All Observation States</option>
+              <option value="OBSERVED">Observed (1+ Visits)</option>
+              <option value="UNOBSERVED">Not Yet Observed</option>
+            </select>
+            <select id="filter-at-sort" class="px-3 py-2 rounded-lg border border-slate-300 text-xs bg-white focus:outline-none focus:border-indigo-600">
+              <option value="SCORE_DESC">Sort: Highest Latest Score</option>
+              <option value="GROWTH_DESC">Sort: Highest Net Growth</option>
+              <option value="NAME_ASC">Sort: Teacher Name (A–Z)</option>
+              <option value="CAMPUS_ASC">Sort: Campus Name</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto max-h-[640px]">
+          <table class="w-full text-left border-collapse">
+            <thead class="sticky top-0 bg-slate-50 border-b border-slate-200 z-10">
+              <tr class="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                <th class="py-3 px-4">Teacher</th>
+                <th class="py-3 px-4">Campus</th>
+                <th class="py-3 px-4">Subject / Grade</th>
+                <th class="py-3 px-4 text-center">Obs</th>
+                <th class="py-3 px-4 text-center">Baseline</th>
+                <th class="py-3 px-4 text-center">Latest</th>
+                <th class="py-3 px-4 text-center">Net Growth</th>
+                <th class="py-3 px-4">Proficiency Level</th>
+                <th class="py-3 px-4 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="all-teachers-table-body" class="divide-y divide-slate-100 text-xs"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+<section id="view-single-teacher" class="view-section hidden space-y-6">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 pb-4">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-widest text-indigo-600">Longitudinal Educator Profile</span>
+          <h2 class="text-2xl font-extrabold text-slate-900 tracking-tight">Single Teacher Dashboard</h2>
+          <p class="text-sm text-slate-500 mt-0.5">Track progress across all 37 teacher actions, view multi-visit trends, and manage coaching plans.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <label class="text-xs font-bold text-slate-700">Teacher:</label>
+          <select id="st-teacher-select" class="px-3.5 py-2 rounded-lg border border-slate-300 bg-white text-sm font-semibold text-slate-900 focus:outline-none focus:border-indigo-600 min-w-[270px]"></select>
+        </div>
+      </div>
+
+      <!-- Teacher Profile Card -->
+      <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-2xs flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="space-y-1">
+          <div class="flex items-center gap-2.5 flex-wrap">
+            <h3 id="st-name" class="text-xl font-extrabold text-slate-900">—</h3>
+            <span id="st-id" class="px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-xs font-mono font-semibold">—</span>
+            <span id="st-campus" class="px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-semibold">—</span>
+            <span id="st-training-badge" class="px-2.5 py-0.5 rounded-full border text-xs font-semibold">—</span>
+          </div>
+          <p id="st-details" class="text-xs text-slate-600">—</p>
+        </div>
+        <button id="st-btn-new-obs" class="px-4 py-2 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition shadow-2xs self-start lg:self-auto">
+          + Log New Observation
+        </button>
+      </div>
+
+      <!-- KPI Summary Strip -->
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-2xs">
+          <div class="text-[11px] font-semibold text-slate-500">Observations</div>
+          <div id="st-kpi-obs" class="text-xl font-extrabold text-slate-900 mt-1">0</div>
+          <div id="st-kpi-dates" class="text-[10px] text-slate-400 mt-1">—</div>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-2xs">
+          <div class="text-[11px] font-semibold text-slate-500">Baseline Score</div>
+          <div id="st-kpi-base" class="text-xl font-extrabold text-slate-700 mt-1">—</div>
+          <div class="text-[10px] text-slate-400 mt-1">OBS-01</div>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-2xs">
+          <div class="text-[11px] font-semibold text-slate-500">Latest Score</div>
+          <div id="st-kpi-latest" class="text-xl font-extrabold text-emerald-600 mt-1">—</div>
+          <div id="st-kpi-level" class="text-[10px] font-semibold text-slate-600 mt-1">—</div>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-2xs">
+          <div class="text-[11px] font-semibold text-slate-500">Net Growth</div>
+          <div id="st-kpi-growth" class="text-xl font-extrabold text-slate-900 mt-1">—</div>
+          <div class="text-[10px] text-slate-400 mt-1">Latest vs Baseline</div>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-2xs">
+          <div class="text-[11px] font-semibold text-slate-500">Open Coaching</div>
+          <div id="st-kpi-open-cp" class="text-xl font-extrabold text-amber-600 mt-1">0</div>
+          <div class="text-[10px] text-slate-400 mt-1">Active Targets</div>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-2xs">
+          <div class="text-[11px] font-semibold text-slate-500">Overdue Actions</div>
+          <div id="st-kpi-overdue-cp" class="text-xl font-extrabold text-rose-600 mt-1">0</div>
+          <div class="text-[10px] text-slate-400 mt-1">Past Due Date</div>
+        </div>
+      </div>
+
+      <!-- Longitudinal Trajectory Chart + Strongest/Priority Areas -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-8 bg-white rounded-xl border border-slate-200 p-5 shadow-2xs">
+          <h3 class="font-bold text-slate-900 text-sm mb-0.5">Longitudinal Trajectory (OBS-01 → Latest)</h3>
+          <p class="text-xs text-slate-500 mb-4">Overall score progression across recorded classroom visits</p>
+          <div class="h-64">
+            <canvas id="chart-st-trajectory"></canvas>
+          </div>
+        </div>
+        <div class="lg:col-span-4 space-y-4">
+          <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-2xs">
+            <h4 class="font-bold text-emerald-800 text-xs uppercase tracking-wider mb-2.5 flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+              Strongest Actions (Latest Visit)
+            </h4>
+            <ul id="st-strongest-list" class="space-y-1.5 text-xs"></ul>
+          </div>
+          <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-2xs">
+            <h4 class="font-bold text-rose-800 text-xs uppercase tracking-wider mb-2.5 flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-rose-600"></span>
+              Priority Improvement Areas (Score ≤ 1)
+            </h4>
+            <ul id="st-weakest-list" class="space-y-1.5 text-xs"></ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Coaching & Development Plan -->
+      <div class="bg-white rounded-xl border border-slate-200 shadow-2xs overflow-hidden">
+        <div class="p-5 border-b border-slate-200">
+          <h3 class="font-bold text-slate-900 text-base">Coaching & Development Plan</h3>
+          <p class="text-xs text-slate-500 mt-0.5">Assign targeted coaching goals linked to any of the 37 teacher actions and monitor completion status</p>
+        </div>
+
+        <form id="coaching-plan-form" class="p-4 bg-slate-50 border-b border-slate-200 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 text-xs items-end">
+          <div class="lg:col-span-4">
+            <label class="block font-semibold text-slate-700 mb-1">Target Teacher Action (1–37) *</label>
+            <select id="cp-action-num" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 bg-white"></select>
+          </div>
+          <div class="lg:col-span-4">
+            <label class="block font-semibold text-slate-700 mb-1">Agreed Coaching Steps & Support *</label>
+            <input type="text" id="cp-steps" required placeholder="e.g., Script 3 cold-call CFU questions in lesson plan" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 bg-white" />
+          </div>
+          <div class="lg:col-span-2">
+            <label class="block font-semibold text-slate-700 mb-1">Target Due Date *</label>
+            <input type="date" id="cp-due-date" required class="w-full px-2.5 py-2 rounded-lg border border-slate-300 bg-white" />
+          </div>
+          <div class="lg:col-span-2">
+            <button type="submit" class="w-full py-2 px-3 rounded-lg bg-slate-900 text-white font-semibold hover:bg-slate-800 transition">
+              + Add Target
+            </button>
+          </div>
+        </form>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase text-slate-500">
+                <th class="py-2.5 px-4">Action # & Domain</th>
+                <th class="py-2.5 px-4">Agreed Coaching Steps</th>
+                <th class="py-2.5 px-4">Due Date</th>
+                <th class="py-2.5 px-4">Status</th>
+              </tr>
+            </thead>
+            <tbody id="st-coaching-table-body" class="divide-y divide-slate-100 text-xs"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Complete 37-Action Longitudinal Mastery Table -->
+      <div class="bg-white rounded-xl border border-slate-200 shadow-2xs overflow-hidden">
+        <div class="p-5 border-b border-slate-200">
+          <h3 class="font-bold text-slate-900 text-base">37-Action Longitudinal Mastery Table</h3>
+          <p class="text-xs text-slate-500 mt-0.5">Chronological Domain A–H progression across all recorded observations</p>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse" id="st-37-actions-table"></table>
+        </div>
+      </div>
+      <div id="st-coord-panel" class="hidden bg-white rounded-xl border border-amber-300 shadow-2xs overflow-hidden"></div>
+      </section>
+
+<section id="view-school-dashboard" class="view-section hidden space-y-6">
+      <div class="border-b border-slate-200 pb-4">
+        <span class="text-[11px] font-bold uppercase tracking-widest text-indigo-600">Campus-Level Comparative Analytics</span>
+        <h2 class="text-2xl font-extrabold text-slate-900 tracking-tight">School (Campus) Dashboard</h2>
+        <p class="text-sm text-slate-500 mt-0.5">Performance comparison across all 15 iFeel campuses with strongest/weakest domains and teacher drill-down.</p>
+      </div>
+
+      <!-- Grouped Campus Chart -->
+      <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-2xs">
+        <h3 class="font-bold text-slate-900 text-base mb-0.5">Average Classroom Score Across All 15 iFeel Campuses</h3>
+        <p class="text-xs text-slate-500 mb-4">Mean overall rubric score (0.00 – 3.00) for observed faculty at each school</p>
+        <div class="h-64">
+          <canvas id="chart-campus-bars"></canvas>
+        </div>
+      </div>
+
+      <!-- 15-Campus Performance Ledger -->
+      <div class="bg-white rounded-xl border border-slate-200 shadow-2xs overflow-hidden">
+        <div class="p-5 border-b border-slate-200">
+          <h3 class="font-bold text-slate-900 text-base">15-Campus Performance Ledger</h3>
+          <p class="text-xs text-slate-500">Click any campus row to inspect its teachers and observation/training status below</p>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                <th class="py-3 px-4">Campus</th>
+                <th class="py-3 px-4 text-center">Roster Size</th>
+                <th class="py-3 px-4 text-center">Observed Teachers</th>
+                <th class="py-3 px-4 text-center">Total Obs</th>
+                <th class="py-3 px-4 text-center">Avg Score</th>
+                <th class="py-3 px-4">Strongest Domain</th>
+                <th class="py-3 px-4">Weakest Domain</th>
+              </tr>
+            </thead>
+            <tbody id="campus-ledger-body" class="divide-y divide-slate-100 text-xs"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Campus Drill-Down Panel -->
+      <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-2xs space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 pb-4">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-widest text-indigo-600">School Roster Drill-Down</span>
+            <h3 id="drilldown-campus-heading" class="text-lg font-extrabold text-slate-900">Campus: D-14</h3>
+          </div>
+          <div class="flex items-center gap-2">
+            <label class="text-xs font-bold text-slate-700">Select Campus:</label>
+            <select id="campus-drilldown-select" class="px-3.5 py-2 rounded-lg border border-slate-300 bg-white text-sm font-semibold text-slate-900 focus:outline-none focus:border-indigo-600"></select>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase text-slate-500">
+                <th class="py-2.5 px-4">Teacher Name</th>
+                <th class="py-2.5 px-4">Role / Subject / Grade</th>
+                <th class="py-2.5 px-4 text-center">Obs Logged</th>
+                <th class="py-2.5 px-4 text-center">Latest Score</th>
+                <th class="py-2.5 px-4">Proficiency Level</th>
+                <th class="py-2.5 px-4">Training Status</th>
+                <th class="py-2.5 px-4 text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody id="drilldown-teachers-body" class="divide-y divide-slate-100 text-xs"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+<section id="view-rubric-ref" class="view-section hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-4">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-widest text-indigo-600">Approved Scope · Standard Reference</span>
+          <h2 class="text-2xl font-extrabold text-slate-900 tracking-tight">Approved 37-Action Classroom Observation Rubric</h2>
+          <p class="text-sm text-slate-500 mt-0.5">Complete chronological sequence (Actions 1–37 across Domains A–H) with observable behavioural descriptors across all 5 proficiency levels.</p>
+        </div>
+        <button onclick="window.print()" class="no-print px-4 py-2 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition self-start sm:self-auto flex items-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+          <span>Print Rubric</span>
+        </button>
+      </div>
+
+      <!-- Search & Domain Filter -->
+      <div class="no-print bg-white rounded-xl border border-slate-200 p-4 shadow-2xs grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <input type="text" id="rubric-ref-search" placeholder="Search actions or descriptors (e.g., CFU, scaffolding, exit ticket)..." class="px-3.5 py-2 rounded-lg border border-slate-300 text-xs focus:outline-none focus:border-indigo-600" />
+        <select id="rubric-ref-domain" class="px-3.5 py-2 rounded-lg border border-slate-300 text-xs bg-white focus:outline-none focus:border-indigo-600">
+          <option value="ALL">All 8 Domains (A through H · Actions 1–37)</option>
+          <option value="Domain A">Domain A: Planning and Preparation (Actions 1–6)</option>
+          <option value="Domain B">Domain B: Opening the Lesson (Actions 7–9)</option>
+          <option value="Domain C">Domain C: Teaching and Explanation (Actions 10–15)</option>
+          <option value="Domain D">Domain D: Guided Practice (We Do) (Actions 16–22)</option>
+          <option value="Domain E">Domain E: Independent Practice (You Do) (Actions 23–27)</option>
+          <option value="Domain F">Domain F: Assessment and Evidence of Learning (Actions 28–29)</option>
+          <option value="Domain G">Domain G: Classroom Environment and Management (Actions 30–35)</option>
+          <option value="Domain H">Domain H: Closing the Lesson (Actions 36–37)</option>
+        </select>
+      </div>
+
+      <!-- Rubric Matrix Container -->
+      <div id="rubric-reference-container" class="space-y-6"></div>
+    </section>
+
+  </main>
+
+  <script>window.PORTAL = {"module":"observation","name":"Observation & Coaching","firstTab":"observe","tabs":["observe","all-teachers","single-teacher","school-dashboard","rubric-ref"]};</script>
+  <script src="/assets/app.js"></script>
+  <script src="/assets/extras.js"></script>
+</body>
+</html>

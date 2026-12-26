@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>iFeel Portal · Campus Attendance</title>
+  <meta name="robots" content="noindex" />
+  <meta name="claude:search" content="iFeel Teacher Classroom Observation and Training System. A coaching portal for school leaders to log 37-action classroom observations, track 108 educators across 15 campuses, view dashboards and charts, manage development plans and workshops. Nurturing minds, Saving lives." />
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <!-- Chart.js via CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- Inter & Playfair Display Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@1,700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            script: ['Playfair Display', 'Georgia', 'serif']
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="stylesheet" href="/assets/app.css" />
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-teal-800 selection:text-white">
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-md w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- Custom Confirmation Modal (No window.confirm / alert) -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-xl border border-slate-200 shadow-2xl max-w-md w-full p-6">
+      <h3 id="confirm-modal-title" class="text-lg font-bold text-slate-900">Confirm Action</h3>
+      <p id="confirm-modal-body" class="text-sm text-slate-600 mt-2">Are you sure you want to proceed?</p>
+      <div class="mt-6 flex justify-end gap-3">
+        <button id="confirm-modal-cancel" class="px-4 py-2 rounded-lg border border-slate-300 text-sm font-medium text-slate-700 hover:bg-slate-50 transition">Cancel</button>
+        <button id="confirm-modal-ok" class="px-4 py-2 rounded-lg bg-teal-700 text-sm font-medium text-white hover:bg-teal-800 transition">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- GOOGLE SITES OPTIMIZED TOP BRAND HEADER & HORIZONTAL NAVIGATION         -->
+  <!-- ======================================================================= -->
+  <header id="gsites-header" class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-2xs">
+    <div class="max-w-[1600px] mx-auto px-3 sm:px-6">
+      <!-- Top Brand & Utility Row -->
+      <div class="py-2.5 flex flex-wrap items-center justify-between gap-3 border-b border-slate-100">
+        <div class="flex items-center gap-3.5">
+          <!-- Official iFeel Feather Logo ("Nurturing minds, Saving lives") -->
+          <div class="bg-white rounded-xl p-1 border border-slate-200/90 shadow-2xs shrink-0 flex items-center justify-center">
+            <img id="brand-logo" src="/assets/logo.png" alt="iFeel - Nurturing minds, Saving lives" class="h-14 sm:h-16 w-auto object-contain block" />
+          </div>
+
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 class="font-extrabold text-base sm:text-lg text-slate-900 tracking-tight leading-tight">
+                iFeel · Campus Attendance
+              </h1>
+              
+            </div>
+            <p class="text-xs text-slate-500 mt-0.5">
+              Nurturing minds, Saving lives · <span class="font-semibold text-slate-700">15 Campuses</span> · <strong id="sidebar-teacher-count" class="text-teal-700">108</strong> Registered Educators · <strong id="obs-total-stamp" class="text-teal-700">0 observation records</strong>
+            </p>
+          </div>
+        </div>
+
+        
+      </div>
+
+      <!-- Horizontal Pill Navigation Bar (Full-Width Google Sites Friendly) -->
+      <nav id="nav-links" class="py-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar" aria-label="Primary Sections">
+        <button data-tab="attendance" class="nav-btn shrink-0 flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold transition">
+          <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3M4 11h16M5 5h14a1 1 0 011 1v13a1 1 0 01-1 1H5a1 1 0 01-1-1V6a1 1 0 011-1zm4 10l2 2 4-4"/></svg>
+          <span>Attendance</span>
+        </button>
+
+      </nav>
+    </div>
+  </header>
+
+  <main class="flex-1 w-full px-3 sm:px-6 py-5 max-w-[1600px] mx-auto">
+<section id="view-attendance" class="view-section hidden space-y-5">
+      <div class="border-b border-slate-200 pb-4">
+        <span class="text-[11px] font-bold uppercase tracking-widest text-indigo-600">Step 8 · Campus Coordinators</span>
+        <h2 class="text-2xl font-extrabold text-slate-900 tracking-tight">Teacher Attendance</h2>
+        <p class="text-sm text-slate-500 mt-0.5">Mark each teacher for the day. Changes save automatically.</p>
+      </div>
+      <div class="bg-white rounded-xl border border-slate-200 p-4 flex flex-wrap items-end gap-3">
+        <div><label class="block text-xs font-semibold text-slate-700 mb-1">Campus</label><select id="att-campus" class="px-3 py-2 rounded-lg border border-slate-300 text-sm min-w-[170px]"></select></div>
+        <div><label class="block text-xs font-semibold text-slate-700 mb-1">Date</label><input type="date" id="att-date" class="px-3 py-2 rounded-lg border border-slate-300 text-sm" /></div>
+        <button type="button" onclick="attMarkAllPresent()" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">Mark all unmarked as Present</button>
+        <div id="att-chips" class="flex flex-wrap gap-1.5 ml-auto"></div>
+      </div>
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+      <div class="xl:col-span-4 bg-white rounded-xl border border-slate-200 p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <button type="button" onclick="attCalNav(-1)" class="px-3 py-1.5 rounded-lg border border-slate-300 text-sm font-bold text-slate-700 hover:bg-slate-50" aria-label="Previous month">‹</button>
+          <div class="text-center"><div id="att-cal-title" class="font-extrabold text-slate-900 text-sm">Calendar</div><div id="att-cal-sub" class="text-[11px] text-slate-500"></div></div>
+          <button type="button" onclick="attCalNav(1)" class="px-3 py-1.5 rounded-lg border border-slate-300 text-sm font-bold text-slate-700 hover:bg-slate-50" aria-label="Next month">›</button>
+        </div>
+        <div id="att-calendar"></div>
+        <div class="flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-slate-600 pt-1">
+          <span class="flex items-center gap-1"><i class="w-3 h-3 rounded bg-emerald-600 inline-block"></i> All marked</span>
+          <span class="flex items-center gap-1"><i class="w-3 h-3 rounded bg-amber-200 border border-amber-400 inline-block"></i> Partly marked</span>
+          <span class="flex items-center gap-1"><i class="w-3 h-3 rounded bg-white border border-slate-300 inline-block"></i> Not marked</span>
+          <span class="flex items-center gap-1"><i class="w-3 h-3 rounded bg-slate-100 border border-slate-300 inline-block"></i> Closed day</span>
+          <span class="flex items-center gap-1"><i class="w-1.5 h-1.5 rounded-full bg-sky-500 inline-block"></i> Open Saturday</span>
+          <span class="flex items-center gap-1"><i class="w-1.5 h-1.5 rounded-full bg-red-500 inline-block"></i> Late / uninformed leave</span>
+        </div>
+      </div>
+      <div class="xl:col-span-8 bg-white rounded-xl border border-slate-200 overflow-hidden">
+        <div class="px-5 py-3 bg-slate-900 text-white flex flex-wrap items-center justify-between gap-2">
+          <span class="text-sm font-bold" id="att-day-title">Daily Register</span>
+          <label class="flex items-center gap-2 text-xs font-semibold cursor-pointer select-none"><input type="checkbox" id="att-open-day" onchange="attToggleOpen(this.checked)" class="w-4 h-4 accent-emerald-500" /> Open (working) day</label>
+        </div>
+        <div id="att-day-note" class="hidden px-5 py-2 bg-slate-100 border-b border-slate-200 text-xs text-slate-600"></div>
+        <div class="overflow-x-auto"><table class="w-full text-left text-sm" id="att-table"></table></div>
+      </div>
+      </div>
+      <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+        <div class="px-5 py-3 bg-slate-100 border-b border-slate-200 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-bold text-slate-900 text-sm" id="att-month-title">Attendance Summary</h3>
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+              <div class="inline-flex rounded-lg border border-slate-300 overflow-hidden bg-white"><button type="button" id="att-mode-month" onclick="attSumMode('month')" class="px-3 py-1.5 font-semibold">Monthly</button><button type="button" id="att-mode-year" onclick="attSumMode('year')" class="px-3 py-1.5 font-semibold">Yearly</button></div>
+              <select id="att-sum-month" onchange="attSumPick()" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white"></select>
+              <select id="att-sum-year" onchange="attSumPick()" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white"></select>
+            </div>
+          </div>
+          <p class="text-xs text-slate-500" id="att-sum-info">Leave is counted in days: Short = 0.25, Half = 0.5, Short Half = 0.75. Attendance % = days attended ÷ open days.</p>
+        </div>
+        <div class="overflow-x-auto"><table class="w-full text-left text-xs" id="att-month-table"></table></div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>window.PORTAL = {"module":"attendance","name":"Campus Attendance","firstTab":"attendance","tabs":["attendance"]};</script>
+  <script src="/assets/app.js"></script>
+  <script src="/assets/extras.js"></script>
+</body>
+</html>

@@ -1,0 +1,165 @@
+<section id="view-onboarding" class="view-section space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-4">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-widest text-indigo-600">Step 1 · iFeel Faculty Registry</span>
+          <h2 class="text-2xl font-extrabold text-slate-900 tracking-tight">Teacher Onboarding & Directory</h2>
+          <p class="text-sm text-slate-500 mt-0.5">Add new teachers or select from the pre-loaded 108-teacher database across all 15 iFeel campuses.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <span class="bg-white px-3 py-2 rounded-lg border border-slate-200 shadow-2xs text-slate-700 font-medium">
+            Roster: <strong id="dir-stat-total" class="text-slate-900">108</strong> Teachers
+          </span>
+          <span class="bg-white px-3 py-2 rounded-lg border border-slate-200 shadow-2xs text-emerald-700 font-medium">
+            Observed: <strong id="dir-stat-observed">0</strong>
+          </span>
+        </div>
+      </div>
+
+      <!-- Confirmation Banner on Teacher Creation -->
+      <div id="onboarding-success-banner" class="hidden bg-emerald-50 border border-emerald-200 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-2xs">
+        <div class="flex items-start gap-3">
+          <div class="w-8 h-8 rounded-full bg-emerald-600 text-white flex items-center justify-center shrink-0 mt-0.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+          </div>
+          <div>
+            <h4 class="font-bold text-emerald-950 text-sm" id="banner-teacher-title">Teacher Profile Initialized</h4>
+            <p class="text-xs text-emerald-800 mt-0.5" id="banner-teacher-desc">Observation record created and ready for baseline coaching visit.</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="banner-log-obs-btn" class="px-4 py-2 rounded-lg bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition shadow-2xs">
+            + Log Observation (OBS-01)
+          </button>
+          <button onclick="document.getElementById('onboarding-success-banner').classList.add('hidden')" class="p-2 text-emerald-800 hover:bg-emerald-100 rounded-lg" aria-label="Dismiss">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!--@coach-panel--><div id="coach-panel" class="bg-white rounded-xl border border-slate-200 p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div><h3 class="font-bold text-slate-900 text-sm">Coaches</h3><p class="text-xs text-slate-500">These names fill every coach drop-down. Add a coach when someone joins.</p></div>
+          <div class="flex flex-wrap items-center gap-2">
+            <input type="text" id="coach-new-name" placeholder="New coach full name" class="px-3 py-2 rounded-lg border border-slate-300 text-xs w-56" />
+            <button type="button" onclick="coachAdd()" class="px-3.5 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">+ Add coach</button>
+          </div>
+        </div>
+        <div id="coach-chips" class="flex flex-wrap gap-2"></div>
+        <div class="flex flex-wrap items-center gap-2 pt-3 border-t border-slate-100 text-xs">
+          <span class="font-semibold text-slate-700">Assign coach to teachers of</span>
+          <select id="coach-assign-campus" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white"></select>
+          <select id="coach-assign-coach" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white"></select>
+          <button type="button" onclick="coachAssign()" class="px-3 py-1.5 rounded-lg border border-slate-300 font-semibold text-slate-700 hover:bg-slate-50">Apply</button>
+        </div>
+      </div>
+
+      <!--@/coach-panel--><div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+        <!-- Onboarding Form (Left 4 Cols) -->
+        <div class="xl:col-span-4 bg-white rounded-xl border border-slate-200 shadow-2xs overflow-hidden">
+          <div class="px-5 py-4 bg-slate-900 text-white">
+            <h3 class="font-bold text-sm uppercase tracking-wider">Add New Teacher Profile</h3>
+            <p class="text-xs text-slate-300 mt-0.5">Creates teacher record & initializes observation log</p>
+          </div>
+          <form id="teacher-onboarding-form" class="p-5 space-y-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Teacher Full Name *</label>
+              <input type="text" id="t-name" required placeholder="e.g., Ayesha Siddiqui" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600" />
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">School / Campus *</label>
+                <select id="t-campus" required class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white focus:outline-none focus:border-indigo-600"></select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Academic Year</label>
+                <input type="text" id="t-year" value="2026" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:border-indigo-600" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Subject(s) *</label>
+                <input type="text" id="t-subject" required placeholder="e.g., Mathematics" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:border-indigo-600" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Grade(s) *</label>
+                <input type="text" id="t-grade" required placeholder="e.g., Grade 4 - 5" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:border-indigo-600" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Assigned Coach *</label>
+                <select id="t-coach" required class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white focus:outline-none focus:border-indigo-600"></select>
+                <p class="text-[11px] text-slate-500 mt-1">Need a new coach? Add one in the <strong>Coaches</strong> panel above.</p>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Joining Date</label>
+                <input type="date" id="t-joining" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:border-indigo-600" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Staff Type *</label>
+              <select id="t-stafftype" required class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white focus:outline-none focus:border-indigo-600">
+                <option value="Teacher">Teacher</option>
+                <option value="Teacher & Coordinator">Teacher &amp; Coordinator</option>
+                <option value="Coordinator (does not teach)">Coordinator (does not teach)</option>
+              </select>
+            </div>
+
+            <button type="submit" class="w-full py-2.5 px-4 rounded-lg bg-slate-900 text-white font-semibold text-sm hover:bg-slate-800 transition shadow-2xs flex items-center justify-center gap-2">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+              <span>Create Teacher & Observation Record</span>
+            </button>
+          </form>
+        </div>
+
+        <!-- Searchable & Filterable Directory (Right 8 Cols) -->
+        <div class="xl:col-span-8 bg-white rounded-xl border border-slate-200 shadow-2xs overflow-hidden">
+          <div class="p-4 sm:p-5 border-b border-slate-200 space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h3 class="font-bold text-slate-900 text-base">iFeel Network Teacher Directory</h3>
+                <p class="text-xs text-slate-500" id="dir-showing-label">Showing all 108 teachers</p>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+              <input type="text" id="dir-search" placeholder="Search by teacher name, ID, subject..." class="px-3 py-2 rounded-lg border border-slate-300 text-xs focus:outline-none focus:border-indigo-600" />
+              <select id="dir-campus-filter" class="px-3 py-2 rounded-lg border border-slate-300 text-xs bg-white focus:outline-none focus:border-indigo-600">
+                <option value="ALL">All 15 Campuses</option>
+              </select>
+              <select id="dir-status-filter" class="px-3 py-2 rounded-lg border border-slate-300 text-xs bg-white focus:outline-none focus:border-indigo-600">
+                <option value="ALL">All Observation Statuses</option>
+                <option value="OBSERVED">Observed (1+ Records)</option>
+                <option value="PENDING">Awaiting OBS-01</option>
+              </select>
+              <select id="dir-type-filter" class="px-3 py-2 rounded-lg border border-slate-300 text-xs bg-white focus:outline-none focus:border-indigo-600">
+                <option value="ALL">All Staff Types</option>
+                <option value="Teacher">Teacher</option>
+                <option value="Teacher & Coordinator">Teacher &amp; Coordinator</option>
+                <option value="Coordinator (does not teach)">Coordinator (does not teach)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto max-h-[680px]">
+            <table class="w-full text-left border-collapse">
+              <thead class="sticky top-0 bg-slate-50 border-b border-slate-200 z-10">
+                <tr class="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                  <th class="py-3 px-4">Teacher & ID</th>
+                  <th class="py-3 px-4">Campus</th>
+                  <th class="py-3 px-4">Subject / Grade</th>
+                  <th class="py-3 px-4">Tracker Status</th>
+                  <th class="py-3 px-4 text-center">Obs</th>
+                  <th class="py-3 px-4">Latest Score</th>
+                  <th class="py-3 px-4 text-right">Quick Actions</th>
+                </tr>
+              </thead>
+              <tbody id="directory-table-body" class="divide-y divide-slate-100 text-xs"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>

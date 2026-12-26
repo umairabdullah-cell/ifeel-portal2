@@ -1,0 +1,51 @@
+{
+  "siteTitle": "iFeel Portal",
+  "modules": {
+    "admin": {
+      "name": "Program Office",
+      "who": "Program officer and system administrators",
+      "description": "Everything: teacher directory and coaches, observations, dashboards, training, attendance, reports, backups.",
+      "tabs": ["onboarding", "observe", "all-teachers", "single-teacher", "school-dashboard", "training", "rubric-ref", "attendance"],
+      "omit": [],
+      "utilities": true,
+      "numbered": true,
+      "badge": "37-Action Rubric"
+    },
+    "observation": {
+      "name": "Observation & Coaching",
+      "who": "Coaches and the academic team",
+      "description": "Log classroom observations, coaching plans and the coordinator tracker; see teacher and campus dashboards. No biodata, HR notes, attendance or training.",
+      "tabs": ["observe", "all-teachers", "single-teacher", "school-dashboard", "rubric-ref"],
+      "omit": ["st-profile-panel", "st-hr-panel"],
+      "badge": "37-Action Rubric"
+    },
+    "attendance": {
+      "name": "Campus Attendance",
+      "who": "Campus coordinators",
+      "description": "Daily attendance, open days and monthly or yearly summaries for a campus. Nothing else.",
+      "tabs": ["attendance"],
+      "omit": []
+    },
+    "training": {
+      "name": "Training Tracker",
+      "who": "Training team",
+      "description": "Create, edit and delete trainings and enrol teachers together.",
+      "tabs": ["training"],
+      "omit": []
+    },
+    "hr": {
+      "name": "HR & Teacher Records",
+      "who": "HR, admin officer and school directors",
+      "description": "Teacher directory, biodata, conduct and remarks, attendance and training history, and the full PDF report.",
+      "tabs": ["onboarding", "single-teacher"],
+      "omit": ["coach-panel"]
+    },
+    "leadership": {
+      "name": "Leadership Dashboards",
+      "who": "Directors and management",
+      "description": "Network and campus dashboards and the approved rubric. Read only.",
+      "tabs": ["all-teachers", "school-dashboard", "rubric-ref"],
+      "omit": []
+    }
+  }
+}

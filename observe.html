@@ -1,0 +1,156 @@
+<section id="view-observe" class="view-section hidden space-y-6">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-200 pb-4">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-widest text-indigo-600">Step 2 · Classroom Observation Entry</span>
+          <h2 class="text-2xl font-extrabold text-slate-900 tracking-tight">Coach Observation Rubric (37 Actions)</h2>
+          <p class="text-sm text-slate-500 mt-0.5">Chronological Domain A to Domain H scoring. Not Observed (N/O) items are excluded from domain & overall averages.</p>
+        </div>
+        <div class="flex flex-col sm:flex-row sm:items-center gap-2">
+          <label class="text-xs font-bold text-slate-700">Select Teacher:</label>
+          <select id="obs-teacher-select" class="px-3.5 py-2 rounded-lg border border-slate-300 bg-white text-sm font-semibold text-slate-900 focus:outline-none focus:border-indigo-600 min-w-[270px]"></select>
+        </div>
+      </div>
+
+      <!-- Selected Teacher Header & Observation Cycle Switcher -->
+      <div class="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 shadow-2xs space-y-4">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div>
+            <div class="flex items-center gap-2.5 flex-wrap">
+              <h3 id="obs-selected-name" class="text-lg font-extrabold text-slate-900">—</h3>
+              <span id="obs-selected-id" class="px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-xs font-mono font-semibold">—</span>
+              <span id="obs-selected-campus" class="px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-semibold">—</span>
+            </div>
+            <p id="obs-selected-meta" class="text-xs text-slate-500 mt-1">—</p>
+          </div>
+          <button type="button" onclick="startNewObservationForSelectedTeacher()" class="px-4 py-2 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition shadow-2xs flex items-center gap-2 self-start lg:self-auto">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+            <span id="btn-new-obs-label">+ Start New Observation (OBS-01)</span>
+          </button>
+        </div>
+
+        <div class="pt-3 border-t border-slate-100">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Observation Cycles (Review saved visits or add new cycle)</div>
+          <div id="obs-history-tabs" class="flex flex-wrap gap-2"></div>
+        </div>
+      </div>
+
+      <!-- Sticky Live Score Bar -->
+      <div class="sticky top-0 lg:top-2 z-20 bg-slate-900 text-white rounded-xl border border-slate-800 p-4 shadow-lg">
+        <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+          <div class="flex items-center gap-4">
+            <div>
+              <div class="text-[10px] uppercase tracking-widest text-slate-400 font-bold">Live Overall Score</div>
+              <div class="flex items-baseline gap-2">
+                <span id="live-overall-score" class="text-2xl sm:text-3xl font-extrabold text-white">0.00</span>
+                <span class="text-xs text-slate-400">/ 3.00</span>
+              </div>
+            </div>
+            <div class="h-10 w-px bg-slate-700"></div>
+            <div>
+              <span id="live-proficiency-badge" class="inline-block px-2.5 py-1 rounded-md text-xs font-bold bg-slate-800 text-slate-200 border border-slate-700">Unobserved</span>
+              <div class="text-[11px] text-slate-400 mt-1">
+                Rated: <strong id="live-rated-count" class="text-emerald-400">0 / 37</strong> · Excluded N/O: <strong id="live-no-count" class="text-slate-300">37</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- Domain A - H Live Pill Strip -->
+          <div id="live-domain-pills" class="grid grid-cols-4 sm:grid-cols-8 gap-1.5 text-center">
+            <!-- Populated dynamically for Domains A-H -->
+          </div>
+
+          <button type="button" onclick="saveCurrentObservation()" class="px-5 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition shadow-sm flex items-center justify-center gap-2 shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+            <span id="save-obs-btn-text">Save Observation</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Observation Metadata Form -->
+      <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-2xs">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <h4 class="font-bold text-slate-900 text-sm uppercase tracking-wider flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-indigo-600"></span>
+            <span id="obs-form-mode-title">Observation Metadata · OBS-01</span>
+          </h4>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="jumpNextUnrated(0)" class="px-2.5 py-1 rounded border border-amber-300 bg-amber-50 text-[11px] font-semibold text-amber-800 hover:bg-amber-100">Next unrated ↓</button>
+            <button type="button" id="auto-advance-btn" onclick="toggleAutoAdvance()" class="px-2.5 py-1 rounded border border-slate-300 text-[11px] font-semibold text-slate-700 hover:bg-slate-50">Auto-advance: Off</button>
+            <button type="button" onclick="toggleAllDescriptors(true)" class="px-2.5 py-1 rounded border border-slate-300 text-[11px] font-semibold text-slate-700 hover:bg-slate-50">Expand All 37 Descriptors</button>
+            <button type="button" onclick="toggleAllDescriptors(false)" class="px-2.5 py-1 rounded border border-slate-300 text-[11px] font-semibold text-slate-700 hover:bg-slate-50">Collapse Descriptors</button>
+            <span id="obs-editing-badge" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200">New Record</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Observation Date *</label>
+            <input type="date" id="obs-date" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs focus:outline-none focus:border-indigo-600" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Observation Type *</label>
+            <select id="obs-type" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs bg-white focus:outline-none focus:border-indigo-600">
+              <option value="Baseline">Baseline</option>
+              <option value="Regular">Regular</option>
+              <option value="Follow-up">Follow-up</option>
+              <option value="Mid-term review">Mid-term review</option>
+              <option value="End-of-term review">End-of-term review</option>
+              <option value="Support visit">Support visit</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Observer / Coach Name *</label>
+            <select id="obs-coach" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs bg-white focus:outline-none focus:border-indigo-600"></select>
+            <button type="button" onclick="switchTab('onboarding'); setTimeout(function(){ var i = document.getElementById('coach-new-name'); if (i) i.focus(); }, 50);" class="mt-1 text-[11px] font-semibold text-teal-700 hover:underline">+ Add / manage coaches</button>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Duration (minutes)</label>
+            <input type="number" id="obs-duration" value="40" min="5" max="180" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs focus:outline-none focus:border-indigo-600" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Subject</label>
+            <input type="text" id="obs-subject" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs focus:outline-none focus:border-indigo-600" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Grade & Class/Section</label>
+            <input type="text" id="obs-grade-section" placeholder="e.g., Grade 5 - A" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs focus:outline-none focus:border-indigo-600" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Lesson Topic *</label>
+            <input type="text" id="obs-topic" placeholder="e.g., Equivalent Fractions & Number Lines" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs focus:outline-none focus:border-indigo-600" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Chronological Domains A to H (All 37 Teacher Actions) -->
+      <div id="rubric-actions-container" class="space-y-6"></div>
+
+      <!-- Bottom Reflection & Coaching Synthesis -->
+      <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-2xs space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <h4 class="font-bold text-slate-900 text-sm uppercase tracking-wider">Post-Observation Reflection & Coach Synthesis</h4>
+          <div class="text-xs text-slate-500">
+            Highest: <strong id="summary-highest" class="text-emerald-700">—</strong> · Lowest: <strong id="summary-lowest" class="text-rose-700">—</strong>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Areas of Strength</label>
+            <textarea id="obs-strengths" rows="3" placeholder="Key instructional strengths observed..." class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs focus:outline-none focus:border-indigo-600"></textarea>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Areas Requiring Improvement</label>
+            <textarea id="obs-improvements" rows="3" placeholder="Priority actions for growth..." class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs focus:outline-none focus:border-indigo-600"></textarea>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Observer Comments & Next Steps</label>
+            <textarea id="obs-comments" rows="3" placeholder="Agreed coaching follow-ups..." class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs focus:outline-none focus:border-indigo-600"></textarea>
+          </div>
+        </div>
+        <div class="flex justify-end pt-2">
+          <button type="button" onclick="saveCurrentObservation()" class="px-6 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition shadow-sm">
+            Save Complete Observation Record
+          </button>
+        </div>
+      </div>
+    </section>

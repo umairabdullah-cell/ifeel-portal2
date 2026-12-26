@@ -1,0 +1,86 @@
+html, body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: #F8FAFC;
+      color: #0F172A;
+      overflow-x: hidden;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F1F5F9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    @media print {
+      #gsites-header, .no-print {
+        display: none !important;
+      }
+      main {
+        padding: 0 !important;
+        max-width: 100% !important;
+      }
+    }
+
+    .coord-mode .nav-btn:not([data-tab="attendance"]) { display: none !important; }
+    /* ---- Refinements: polish, mobile/Sites, print ---- */
+    :root { color-scheme: light; }
+    :where(input, select, textarea) { background-color: #FFFFFF; color: #0F172A; }
+    :where(input, textarea)::placeholder { color: #94A3B8; opacity: 1; }
+    :where(option) { background-color: #FFFFFF; color: #0F172A; }
+    :root { box-sizing: border-box; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); --hdr-h: 0px; }
+    html { scroll-padding-top: calc(var(--hdr-h) + 90px); scroll-behavior: smooth; }
+    body { background: linear-gradient(180deg,#F1F5F9 0,#F8FAFC 260px); -webkit-font-smoothing: antialiased; }
+    #gsites-header { top: env(safe-area-inset-top, 0px); background: rgba(255,255,255,.92); backdrop-filter: blur(8px); }
+    h2 { letter-spacing: -.02em; }
+    .bg-white.rounded-xl { border-color: #E2E8F0; box-shadow: 0 1px 2px rgba(15,23,42,.04), 0 8px 20px -12px rgba(15,23,42,.12); }
+    input:focus, select:focus, textarea:focus { outline: none; box-shadow: 0 0 0 3px rgba(13,148,136,.18); border-color: #0D9488 !important; }
+    table td, table th, .font-extrabold { font-variant-numeric: tabular-nums; }
+    tbody tr { transition: background-color .12s; }
+    tbody tr:hover { background: #F8FAFC; }
+    button { -webkit-tap-highlight-color: transparent; }
+    button:focus-visible { outline: 2px solid #0D9488; outline-offset: 2px; }
+    div:has(> table) { overflow-x: auto; }
+    #toast-container { bottom: calc(1rem + env(safe-area-inset-bottom, 0px)); }
+    #view-observe > .sticky { top: calc(var(--hdr-h) + 8px) !important; max-height: 42vh; overflow-y: auto; }
+    .quick-rate { display: flex; flex-wrap: wrap; gap: 4px; }
+    .quick-rate button { padding: 6px 9px; border-radius: 8px; border: 1px solid #CBD5E1; background: #fff; color: #475569; font-size: 11px; font-weight: 700; line-height: 1; min-height: 32px; }
+    .quick-rate button:hover { background: #F1F5F9; }
+    .quick-rate button.qr-on { box-shadow: 0 0 0 2px rgba(13,148,136,.35); }
+    .rubric-unrated { border-left: 3px solid #F59E0B; }
+    @media (max-width: 767px) {
+      #gsites-header { position: static; }
+      #view-observe > .sticky { top: 0 !important; max-height: 34vh; }
+      input, select, textarea { font-size: 16px !important; }
+      main { padding-left: .75rem; padding-right: .75rem; }
+      .quick-rate button { min-height: 38px; padding: 8px 10px; }
+    }
+    .print-brand { display: none; }
+    @media print {
+      @page { margin: 12mm; }
+      * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      body { background: #fff !important; }
+      :root { padding: 0; }
+      #gsites-header, nav, #toast-container, #confirm-modal, #sheets-sync-modal, button, form, .quick-rate { display: none !important; }
+      .print-brand { display: flex !important; align-items: center; gap: 12px; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 2px solid #0D9488; }
+      .print-brand img { height: 56px; width: auto; }
+      .print-brand strong { font-size: 16px; display: block; }
+      .sticky { position: static !important; max-height: none !important; }
+      [class*="max-h-"], .overflow-x-auto, div:has(> table) { max-height: none !important; overflow: visible !important; }
+      canvas { max-width: 100% !important; }
+      .bg-white.rounded-xl, tr, canvas { break-inside: avoid; box-shadow: none !important; }
+      table { font-size: 10px; }
+    }

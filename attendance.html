@@ -1,0 +1,53 @@
+<section id="view-attendance" class="view-section hidden space-y-5">
+      <div class="border-b border-slate-200 pb-4">
+        <span class="text-[11px] font-bold uppercase tracking-widest text-indigo-600">Step 8 · Campus Coordinators</span>
+        <h2 class="text-2xl font-extrabold text-slate-900 tracking-tight">Teacher Attendance</h2>
+        <p class="text-sm text-slate-500 mt-0.5">Mark each teacher for the day. Changes save automatically.</p>
+      </div>
+      <div class="bg-white rounded-xl border border-slate-200 p-4 flex flex-wrap items-end gap-3">
+        <div><label class="block text-xs font-semibold text-slate-700 mb-1">Campus</label><select id="att-campus" class="px-3 py-2 rounded-lg border border-slate-300 text-sm min-w-[170px]"></select></div>
+        <div><label class="block text-xs font-semibold text-slate-700 mb-1">Date</label><input type="date" id="att-date" class="px-3 py-2 rounded-lg border border-slate-300 text-sm" /></div>
+        <button type="button" onclick="attMarkAllPresent()" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">Mark all unmarked as Present</button>
+        <div id="att-chips" class="flex flex-wrap gap-1.5 ml-auto"></div>
+      </div>
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+      <div class="xl:col-span-4 bg-white rounded-xl border border-slate-200 p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <button type="button" onclick="attCalNav(-1)" class="px-3 py-1.5 rounded-lg border border-slate-300 text-sm font-bold text-slate-700 hover:bg-slate-50" aria-label="Previous month">‹</button>
+          <div class="text-center"><div id="att-cal-title" class="font-extrabold text-slate-900 text-sm">Calendar</div><div id="att-cal-sub" class="text-[11px] text-slate-500"></div></div>
+          <button type="button" onclick="attCalNav(1)" class="px-3 py-1.5 rounded-lg border border-slate-300 text-sm font-bold text-slate-700 hover:bg-slate-50" aria-label="Next month">›</button>
+        </div>
+        <div id="att-calendar"></div>
+        <div class="flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-slate-600 pt-1">
+          <span class="flex items-center gap-1"><i class="w-3 h-3 rounded bg-emerald-600 inline-block"></i> All marked</span>
+          <span class="flex items-center gap-1"><i class="w-3 h-3 rounded bg-amber-200 border border-amber-400 inline-block"></i> Partly marked</span>
+          <span class="flex items-center gap-1"><i class="w-3 h-3 rounded bg-white border border-slate-300 inline-block"></i> Not marked</span>
+          <span class="flex items-center gap-1"><i class="w-3 h-3 rounded bg-slate-100 border border-slate-300 inline-block"></i> Closed day</span>
+          <span class="flex items-center gap-1"><i class="w-1.5 h-1.5 rounded-full bg-sky-500 inline-block"></i> Open Saturday</span>
+          <span class="flex items-center gap-1"><i class="w-1.5 h-1.5 rounded-full bg-red-500 inline-block"></i> Late / uninformed leave</span>
+        </div>
+      </div>
+      <div class="xl:col-span-8 bg-white rounded-xl border border-slate-200 overflow-hidden">
+        <div class="px-5 py-3 bg-slate-900 text-white flex flex-wrap items-center justify-between gap-2">
+          <span class="text-sm font-bold" id="att-day-title">Daily Register</span>
+          <label class="flex items-center gap-2 text-xs font-semibold cursor-pointer select-none"><input type="checkbox" id="att-open-day" onchange="attToggleOpen(this.checked)" class="w-4 h-4 accent-emerald-500" /> Open (working) day</label>
+        </div>
+        <div id="att-day-note" class="hidden px-5 py-2 bg-slate-100 border-b border-slate-200 text-xs text-slate-600"></div>
+        <div class="overflow-x-auto"><table class="w-full text-left text-sm" id="att-table"></table></div>
+      </div>
+      </div>
+      <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+        <div class="px-5 py-3 bg-slate-100 border-b border-slate-200 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-bold text-slate-900 text-sm" id="att-month-title">Attendance Summary</h3>
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+              <div class="inline-flex rounded-lg border border-slate-300 overflow-hidden bg-white"><button type="button" id="att-mode-month" onclick="attSumMode('month')" class="px-3 py-1.5 font-semibold">Monthly</button><button type="button" id="att-mode-year" onclick="attSumMode('year')" class="px-3 py-1.5 font-semibold">Yearly</button></div>
+              <select id="att-sum-month" onchange="attSumPick()" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white"></select>
+              <select id="att-sum-year" onchange="attSumPick()" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white"></select>
+            </div>
+          </div>
+          <p class="text-xs text-slate-500" id="att-sum-info">Leave is counted in days: Short = 0.25, Half = 0.5, Short Half = 0.75. Attendance % = days attended ÷ open days.</p>
+        </div>
+        <div class="overflow-x-auto"><table class="w-full text-left text-xs" id="att-month-table"></table></div>
+      </div>
+    </section>

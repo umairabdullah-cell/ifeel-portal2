@@ -1,0 +1,11 @@
+{
+  "name": "ifeel-portal",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "iFeel teacher observation, training and attendance portal, split into role-based modules",
+  "scripts": {
+    "build": "node build.mjs",
+    "serve": "node build.mjs && npx --yes serve public"
+  }
+}

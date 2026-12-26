@@ -1,0 +1,71 @@
+<section id="view-school-dashboard" class="view-section hidden space-y-6">
+      <div class="border-b border-slate-200 pb-4">
+        <span class="text-[11px] font-bold uppercase tracking-widest text-indigo-600">Campus-Level Comparative Analytics</span>
+        <h2 class="text-2xl font-extrabold text-slate-900 tracking-tight">School (Campus) Dashboard</h2>
+        <p class="text-sm text-slate-500 mt-0.5">Performance comparison across all 15 iFeel campuses with strongest/weakest domains and teacher drill-down.</p>
+      </div>
+
+      <!-- Grouped Campus Chart -->
+      <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-2xs">
+        <h3 class="font-bold text-slate-900 text-base mb-0.5">Average Classroom Score Across All 15 iFeel Campuses</h3>
+        <p class="text-xs text-slate-500 mb-4">Mean overall rubric score (0.00 – 3.00) for observed faculty at each school</p>
+        <div class="h-64">
+          <canvas id="chart-campus-bars"></canvas>
+        </div>
+      </div>
+
+      <!-- 15-Campus Performance Ledger -->
+      <div class="bg-white rounded-xl border border-slate-200 shadow-2xs overflow-hidden">
+        <div class="p-5 border-b border-slate-200">
+          <h3 class="font-bold text-slate-900 text-base">15-Campus Performance Ledger</h3>
+          <p class="text-xs text-slate-500">Click any campus row to inspect its teachers and observation/training status below</p>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                <th class="py-3 px-4">Campus</th>
+                <th class="py-3 px-4 text-center">Roster Size</th>
+                <th class="py-3 px-4 text-center">Observed Teachers</th>
+                <th class="py-3 px-4 text-center">Total Obs</th>
+                <th class="py-3 px-4 text-center">Avg Score</th>
+                <th class="py-3 px-4">Strongest Domain</th>
+                <th class="py-3 px-4">Weakest Domain</th>
+              </tr>
+            </thead>
+            <tbody id="campus-ledger-body" class="divide-y divide-slate-100 text-xs"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Campus Drill-Down Panel -->
+      <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-2xs space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 pb-4">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-widest text-indigo-600">School Roster Drill-Down</span>
+            <h3 id="drilldown-campus-heading" class="text-lg font-extrabold text-slate-900">Campus: D-14</h3>
+          </div>
+          <div class="flex items-center gap-2">
+            <label class="text-xs font-bold text-slate-700">Select Campus:</label>
+            <select id="campus-drilldown-select" class="px-3.5 py-2 rounded-lg border border-slate-300 bg-white text-sm font-semibold text-slate-900 focus:outline-none focus:border-indigo-600"></select>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase text-slate-500">
+                <th class="py-2.5 px-4">Teacher Name</th>
+                <th class="py-2.5 px-4">Role / Subject / Grade</th>
+                <th class="py-2.5 px-4 text-center">Obs Logged</th>
+                <th class="py-2.5 px-4 text-center">Latest Score</th>
+                <th class="py-2.5 px-4">Proficiency Level</th>
+                <th class="py-2.5 px-4">Training Status</th>
+                <th class="py-2.5 px-4 text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody id="drilldown-teachers-body" class="divide-y divide-slate-100 text-xs"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
